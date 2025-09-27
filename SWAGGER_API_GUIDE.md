@@ -1,0 +1,230 @@
+# Swagger API Documentation Guide
+
+## Access Swagger UI
+Open your browser and navigate to: `http://localhost:8080/swagger-ui.html`
+
+## Authentication Endpoints
+
+### 1. User Login (`POST /api/auth/login`)
+
+#### Pre-configured Test Accounts:
+- **Admin Account**: `admin@library.com` / `admin123`
+- **Regular User**: `john@example.com` / `password123`
+- **Guest User**: `guest@example.com` / `guest123`
+
+#### Example Request:
+```json
+{
+  "email": "admin@library.com",
+  "password": "admin123"
+}
+```
+
+#### Example Response:
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "type": "Bearer",
+    "user": {
+      "id": 1,
+      "name": "Library Admin",
+      "email": "admin@library.com",
+      "userType": "LOGGED_IN",
+      "membershipValid": true
+    },
+    "message": "Login successful"
+  }
+}
+```
+
+### 2. User Registration (`POST /api/auth/register`)
+
+#### Example Request:
+```json
+{
+  "name": "Jane Smith",
+  "email": "jane.smith@example.com",
+  "password": "securePassword123",
+  "userType": "LOGGED_IN",
+  "membershipMonths": 12
+}
+```
+
+#### Example Response:
+```json
+{
+  "success": true,
+  "message": "User registered successfully",
+  "data": {
+    "id": 5,
+    "name": "Jane Smith",
+    "email": "jane.smith@example.com",
+    "userType": "LOGGED_IN",
+    "membershipMonths": 12,
+    "membershipStartDate": "2024-01-15T10:30:00",
+    "membershipEndDate": "2025-01-15T10:30:00",
+    "active": true,
+    "membershipValid": true
+  }
+}
+```
+
+## How to Use Swagger UI
+
+### Step 1: Login to Get JWT Token
+1. Go to the **Authentication** section
+2. Click on `POST /api/auth/login`
+3. Click "Try it out"
+4. Use one of the example requests provided
+5. Click "Execute"
+6. Copy the `token` value from the response
+
+### Step 2: Authorize with JWT Token
+1. Click the **"Authorize"** button at the top of the page
+2. In the "Bearer Authentication" field, enter: `Bearer YOUR_TOKEN_HERE`
+   - Example: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
+3. Click "Authorize"
+4. Click "Close"
+
+### Step 3: Test Protected Endpoints
+Now you can test all protected endpoints like:
+- `GET /api/users` - Get all users
+- `GET /api/books` - Get all books
+- `POST /api/transactions/borrow` - Borrow a book
+- And many more!
+
+## Available API Categories
+
+### 🔐 Authentication
+- **Login**: Authenticate and get JWT token
+- **Register**: Create new user account
+
+### 👥 User Management
+- **Get All Users**: List all users with details
+- **Get User by ID**: Get specific user with borrowing history
+- **Check Membership**: Verify membership validity
+- **Update Membership**: Extend user membership
+
+### 📚 Book Management
+- **Get All Books**: List all books in the library
+- **Search Books**: Filter by name, author, category, status
+- **Add Book**: Add new book to catalog
+- **Update Book Status**: Change book availability status
+
+### 🔄 Book Transactions
+- **Borrow Book**: Borrow a book (with membership validation)
+- **Return Book**: Return a borrowed book
+- **Get User's Current Books**: Active borrowings
+- **Get Borrowing History**: Complete transaction history
+
+### 📂 Category Management
+- **Get Categories**: List all book categories
+- **Create Category**: Add new book category
+- **Update Category**: Modify existing category
+
+### 📊 Reports
+- **Category Statistics**: Most popular book categories with percentages
+
+## Quick Test Scenarios
+
+### Scenario 1: Complete User Journey
+1. **Register** a new user
+2. **Login** with the new credentials
+3. **Browse** available books
+4. **Borrow** a book
+5. **Check** current borrowed books
+6. **Return** the book
+
+### Scenario 2: Admin Operations
+1. **Login** as admin (`admin@library.com` / `admin123`)
+2. **Add** a new book to the catalog
+3. **Create** a new category
+4. **View** all users and their status
+5. **Check** borrowing statistics
+
+### Scenario 3: Membership Management
+1. **Login** as regular user
+2. **Check** membership validity
+3. Try to **borrow** multiple books
+4. **View** borrowing history
+
+## Error Handling Examples
+
+### Authentication Error:
+```json
+{
+  "success": false,
+  "message": "Login failed",
+  "error": "Invalid credentials"
+}
+```
+
+### Validation Error:
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "data": {
+    "email": "Email should be valid",
+    "membershipMonths": "Membership must be at least 1 month"
+  }
+}
+```
+
+### Business Logic Error:
+```json
+{
+  "success": false,
+  "message": "Cannot borrow book",
+  "error": "User membership has expired. Please renew membership to borrow books."
+}
+```
+
+## Tips for Using Swagger UI
+
+1. **Use Example Values**: Click the example values to auto-fill request bodies
+2. **Check Response Schemas**: Review the response structure before making requests
+3. **Copy Curl Commands**: Use the curl command generated by Swagger for external testing
+4. **Test Different Scenarios**: Try both success and error cases
+5. **Monitor Console**: Check browser console for any JavaScript errors
+
+## Common Issues and Solutions
+
+### Issue: "Unauthorized" Error
+**Solution**: Make sure you've authorized with a valid JWT token
+
+### Issue: "Forbidden" Error  
+**Solution**: Check if your membership is valid and active
+
+### Issue: Request Body Validation Failed
+**Solution**: Ensure all required fields are provided with correct data types
+
+### Issue: Token Expired
+**Solution**: Login again to get a new token
+
+## API Response Format
+
+All APIs follow a consistent response format:
+
+### Success Response:
+```json
+{
+  "success": true,
+  "message": "Operation successful",
+  "data": { /* actual response data */ }
+}
+```
+
+### Error Response:
+```json
+{
+  "success": false,
+  "message": "Operation failed",
+  "error": "Detailed error message"
+}
+```
+
+This ensures consistent error handling and response parsing across all endpoints.
